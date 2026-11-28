@@ -268,7 +268,6 @@ handlers, ALS scoping) is intentionally **not** overridable.
 | `auditTrailPlugin`                                 | The Mongoose plugin — `schema.plugin(auditTrailPlugin, options)`     |
 | `runWithAuditContext(ctx, fn)`                     | Runs `fn` inside an audit scope; the primary way to set `modifiedBy` |
 | `setAuditContextResolver(fn)`                      | Registers an app-wide context fallback (e.g. CLS-backed)             |
-| `resetAuditContextResolver()`                      | Removes the resolver (tests)                                         |
 | `getAuditContext()`                                | Current context (scoped → resolver → `undefined`)                    |
 | `isAuditEnabled()`                                 | Whether auditing is active right now                                 |
 | `getAuditModifiedBy()`                             | Resolved `modifiedBy` as `ObjectId \| null`                          |
@@ -279,7 +278,7 @@ handlers, ALS scoping) is intentionally **not** overridable.
 | `AuditError`                                       | Error thrown for library misuse (catch via `instanceof AuditError`)  |
 | `SYSTEM_AUDIT_MODIFIED_BY`                         | `null` sentinel for system records                                   |
 
-Types: `AuditContext`, `AuditSource`, `AuditRecord`, `AuditAction`, `AuditChange`, `AuditTrailPluginOptions`, `AuditLogger`, `AuditMetadataContext`.
+Types: `AuditContext`, `AuditContextResolver`, `AuditSource`, `AuditRecord`, `AuditAction`, `AuditChange`, `AuditTrailPluginOptions`, `AuditLogger`, `AuditMetadataContext`.
 
 ### `mongoose-history-audit/nest`
 
@@ -299,8 +298,6 @@ Types: `AuditContextOptions`, `AuditTrailOptions`.
 | Export                             | Description                                                             |
 | ---------------------------------- | ----------------------------------------------------------------------- |
 | `createAuditContextHook(options?)` | `onRequest` hook that activates the audit context for the whole request |
-
-> Snake_case exports (`build_record`, `deep_diff`, `write_history_records`, …) are internal helpers — not part of the stable API.
 
 ## Record format
 
