@@ -98,6 +98,18 @@ class TestController {
     }
 }
 
+// standalone cron-style handler: no HTTP pipeline, no interceptor —
+// @AuditContext wraps the method itself
+class StandaloneCronHandler {
+    constructor(private readonly service: TestService) {}
+
+    @AuditContext({ source: 'cron' })
+    async handle(name: string) {
+        const doc = await this.service.create_doc(name);
+        return { id: String(doc._id) };
+    }
+}
+
 describe('NestJS integration (supertest)', () => {
     let app: INestApplication;
 
@@ -217,5 +229,31 @@ describe('NestJS integration (supertest)', () => {
         const by_name = new Map(records.map((r: any) => [r.changes.name.new, String(r.modified_by)]));
         expect(by_name.get('concurrent-x')).toBe(user_x);
         expect(by_name.get('concurrent-y')).toBe(user_y);
+    });
+});
+
+describe('@AuditContext without the global interceptor', () => {
+    let handler: StandaloneCronHandler;
+
+    beforeAll(async () => {
+        await start_db();
+        const schema = make_schema();
+        schema.plugin(auditTrailPlugin, { historyCollectionName: HISTORY_COLLECTION });
+        create_doc_model = () => model_for(schema, 'NestAuditStandalone');
+        handler = new StandaloneCronHandler(new TestService());
+    });
+
+    afterAll(async () => {
+        await stop_db();
+    });
+
+    it('audits the handler and writes a system record', async () => {
+        const res = await handler.handle('standalone');
+        expect(res.id).toBeTruthy();
+
+        const [record] = await read_history({ action: 'created' });
+        expect(record.source).toBe('cron');
+        expect(record.modified_by).toBeNull();
+        expect(record.changes.name.new).toBe('standalone');
     });
 });

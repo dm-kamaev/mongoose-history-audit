@@ -102,8 +102,22 @@ Without `@AuditTrail()` the interceptor runs the handler with an explicitly **di
 ```ts
 import { createAuditContextHook } from 'mongoose-history-audit/fastify';
 
-fastify.addHook('onRequest', createAuditContextHook()); // default: request.user?._id
+// register once — pick a form (not both)
+fastify.addHook('onRequest', createAuditContextHook()); // default: request.user?._id ?? request.user.id ?? null
 fastify.addHook('onRequest', createAuditContextHook({ getModifiedBy: req => req.accountId, source: 'http' }));
+
+// every mongoose write inside a route handler is now audited:
+// the context covers the whole request lifecycle
+fastify.post('/users', async (req, reply) => {
+    const user = await User.create(req.body);
+    reply.code(201).send(user);
+    // → users_audit_history: { action: 'created', modified_by: <request.user…>, source: 'http' }
+});
+
+fastify.patch('/users/:id', async (req, reply) => {
+    const user = await User.findOneAndUpdate({ _id: req.params.id }, req.body, { new: true });
+    reply.send(user); // → { action: 'updated', changes: { … } }
+});
 ```
 
 If you already use `@fastify/request-context`, skip the hook and register a `setAuditContextResolver()` reading from it instead.
@@ -124,6 +138,10 @@ Scoped contexts (1–3) always win over the resolver.
 
 ### CLI / cron
 
+`modified_by` defaults to `null` (system record). Two ways in — both funnel into the same core scope:
+
+**NestJS** — `@AuditContext` wraps the handler itself, no interceptor required:
+
 ```ts
 import { AuditContext } from 'mongoose-history-audit/nest';
 
@@ -131,6 +149,28 @@ import { AuditContext } from 'mongoose-history-audit/nest';
 @Command({ command: 'rewards:archive' })
 async archive() { ... } // modified_by: null (system record)
 ```
+
+**Fastify app / vanilla Node worker** — call the core scope directly from the scheduled task:
+
+```ts
+import { runWithAuditContext } from 'mongoose-history-audit';
+
+await runWithAuditContext({ enabled: true, source: 'cron' }, () => archiveRewards());
+// → history: modified_by: null (system record), source: 'cron'
+```
+
+**Reconciliation jobs — `modified_by` from database data.** Load the row first, then open the scope with its owner: the inner scope wins for every write inside it, and after it exits you are back to the system record:
+
+```ts
+const job = await Job.findOne({ type: 'guarantee-emails', status: 'pending' });
+
+await runWithAuditContext(
+    { enabled: true, modifiedBy: job.created_by, source: 'cron' }, // ← from DB
+    () => dispatchGuaranteedEmails(job), // history: modified_by = job.created_by
+);
+```
+
+`modifiedBy` must be an `ObjectId` / id string / `null` — a **function is not a lazy resolver**: it fails `ObjectId.isValid` and is silently recorded as `null`.
 
 ## Custom transports (gRPC / GraphQL / WS)
 
@@ -249,7 +289,6 @@ Types: `AuditContext`, `AuditSource`, `AuditRecord`, `AuditAction`, `AuditChange
 | `@AuditContext(options?)`               | Method decorator — manual context for CLI/cron (default `source: 'cli'`)                            |
 | `createAuditContextDecorator(defaults)` | Factory for named preset `@AuditContext` decorators (baked string `source` self-registers)          |
 | `createAuditTrailDecorator(defaults)`   | Factory for named preset `@AuditTrail` decorators (baked string `source` self-registers)            |
-| `CronAuditContext(options?)`            | Preset: `@AuditContext` without `modifiedBy`                                                        |
 | `AuditTrailInterceptor`                 | Global interceptor — **required** for `@AuditTrail`; extend it via `protected createAuditContext()` |
 | `AUDIT_TRAIL_KEY`                       | Metadata key read by the interceptor (Reflector)                                                    |
 
@@ -396,13 +435,13 @@ Built and tested with TypeScript 7.0 (`tsc`). The repo runs ts-jest / typescript
 ## Development
 
 ```bash
-npm install
-npm test              # 150 tests (unit + mongodb-memory-server integration)
-npm run test:cov      # coverage, 90% statements threshold enforced
-npm run lint
-npm run typecheck     # tsc 7.0
-npm run build         # dist/
-make badge            # regenerate coverage badge SVG
+make install         # npm ci
+# jest --coverage: 165 tests (unit + mongodb-memory-server integration), 90% statements threshold
+make test
+make lint            # eslint, zero warnings
+make typecheck       # tsc 7.0
+make build           # dist/
+make badge           # regenerate coverage badge SVG (runs make test first)
 ```
 
 ## License
