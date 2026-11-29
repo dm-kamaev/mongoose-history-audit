@@ -4,7 +4,7 @@
 [![Coverage](./badges/coverage.svg)](https://github.com/dm-kamaev/mongoose-history-audit/actions/workflows/test.yml)
 [![npm version](https://img.shields.io/npm/v/mongoose-history-audit.svg)](https://www.npmjs.com/package/mongoose-history-audit)
 
-Mongoose plugin that intercepts document changes and writes an **audit trail** (diff history) to a dedicated collection. Tracks **who** changed the data via AsyncLocalStorage context, with first-class support for **NestJS** (decorators) and **Fastify** (hooks).
+Mongoose plugin that intercepts document changes and writes an **audit trail** (diff history) to a dedicated collection. Tracks **who** changed the data via `AsyncLocalStorage` context, with first-class support for **NestJS** (decorators) and **Fastify** (hooks).
 
 - Records `created` / `updated` / `deleted` actions with field-level diffs
 - `modified_by` — the id of the person who changed the data
@@ -124,17 +124,50 @@ If you already use `@fastify/request-context`, skip the hook and register a `set
 
 ### 4. App-wide resolver (CLS-based apps)
 
+Methods 1–3 **open a scope** around the work. A resolver does something
+different: it registers one global function that the library **calls on
+demand** whenever it needs the context and no scope is open
+(`scoped → resolver → undefined`):
+
 ```ts
 import { setAuditContextResolver } from 'mongoose-history-audit';
 
+// register ONCE at startup — the function itself runs on every context read
 setAuditContextResolver(() => ({
     enabled: true,
-    modifiedBy: currentUserId,
+    modifiedBy: currentUserId, // whatever your CLS store holds for this async context
     source: 'http',
 }));
 ```
 
-Scoped contexts (1–3) always win over the resolver.
+Use it when the app already keeps the current user in AsyncLocalStorage —
+`nestjs-cls`, `@fastify/request-context`, or your own ALS — so no route or hook
+needs touching:
+
+```ts
+import { requestContext } from '@fastify/request-context';
+
+setAuditContextResolver(() => ({
+    enabled: true,
+    modifiedBy: requestContext.get('userId'),
+    source: 'http',
+}));
+// every mongoose write in the process is now audited with the current request's user
+```
+
+Worth knowing:
+
+- The resolver is registered once, but is invoked **per read** — each call
+  returns the values of the _current_ async context, so concurrent requests do
+  not mix.
+- Scoped contexts (1–3) **always win** over the resolver: inside
+  `runWithAuditContext` / `@AuditTrail` / the Fastify hook their values are
+  used; the resolver is consulted only when no scope is open.
+- `enabled: true` turns auditing on **process-wide**, not just per request — a
+  background write outside any request is audited too (typically with
+  `modified_by: null`).
+- A throwing resolver is treated as "no context" (auditing off for that write),
+  so a missing CLS store cannot crash a write.
 
 ### CLI / Cron
 
@@ -228,7 +261,7 @@ import { AuditTrail } from 'mongoose-history-audit/nest';
     source: 'kafka',
     getModifiedBy: ctx => ctx.switchToRpc().getContext().getMessage()?.headers?.['x-user-id'] ?? null,
 })
-handle_order(@Payload() order: Order, @Ctx() ctx: KafkaContext) {
+handleOrder(@Payload() order: Order, @Ctx() ctx: KafkaContext) {
     ...
 }
 
@@ -238,13 +271,13 @@ handle_order(@Payload() order: Order, @Ctx() ctx: KafkaContext) {
     source: 'rabbitmq',
     getModifiedBy: ctx => ctx.switchToRpc().getContext().getMessage()?.properties?.headers?.['x-user-id'] ?? null,
 })
-handle_order(@Payload() order: Order, @Ctx() ctx: RmqContext) {
+handleOrder(@Payload() order: Order, @Ctx() ctx: RmqContext) {
     ...
 }
 
 // id in the message body — getData() is the payload
 @AuditTrail({ source: 'kafka', getModifiedBy: ctx => ctx.switchToRpc().getData()?.user_id ?? null })
-handle_body_order() { ... }
+handleBodyOrder() { ... }
 ```
 
 An **async** extractor is awaited before the handler runs
@@ -258,7 +291,7 @@ handler instead; no interceptor involved:
 import { runWithAuditContext } from 'mongoose-history-audit';
 
 kafka.on('message', message =>
-    runWithAuditContext({ enabled: true, modifiedBy: message.headers['x-user-id'], source: 'kafka' }, () => handle_message(message)),
+    runWithAuditContext({ enabled: true, modifiedBy: message.headers['x-user-id'], source: 'kafka' }, () => handleMessage(message)),
 );
 // → history: modified_by = <header id>, source: 'kafka'
 ```
@@ -296,6 +329,8 @@ class AccountGrpcService {
 through to `super` for the transports you don't handle:
 
 ```ts
+import { AuditTrailInterceptor as NestAuditTrailInterceptor, AuditTrailOptions } from 'mongoose-history-audit/nest';
+
 @Injectable()
 class AuditTrailInterceptor extends NestAuditTrailInterceptor {
     protected createAuditContext(context: ExecutionContext, options?: AuditTrailOptions) {
@@ -422,18 +457,29 @@ await runWithAuditContext(
 );
 ```
 
-### Named preset decorators (NestJS)
+### Named presets
+
+Bake the channel (and extraction) once per stack, then reuse it.
+
+**NestJS** — decorator factories; both self-register the string `source` they bake in.
+
+**`createAuditContextDecorator`** — a manual context for handlers the interceptor does not cover (cron/CLI-style):
 
 ```ts
-import { GrpcMethod } from '@nestjs/microservices';
-import { createAuditContextDecorator, createAuditTrailDecorator } from 'mongoose-history-audit/nest';
+import { createAuditContextDecorator } from 'mongoose-history-audit/nest';
 
 const KafkaAuditContext = createAuditContextDecorator({ source: 'kafka' });
 
 @KafkaAuditContext({ modifiedBy }) // per-call options override baked-in defaults
 async handle(msg) { ... }
+```
 
-// reusable @AuditTrail preset — baked channel + auth extraction for one gRPC front service
+**`createAuditTrailDecorator`** — a full `@AuditTrail` preset (baked channel + extraction):
+
+```ts
+import { GrpcMethod } from '@nestjs/microservices';
+import { createAuditTrailDecorator } from 'mongoose-history-audit/nest';
+
 const GrpcFrontAuditTrail = createAuditTrailDecorator({
     source: 'grpc-front',
     getModifiedBy: ctx => ctx.switchToRpc().getContext()?.get('authorization')?.[0] ?? null,
@@ -446,10 +492,29 @@ class AccountGrpcService {
 }
 ```
 
-A string `source` written into a preset (factory defaults or a per-call override)
-**registers itself** — no `registerAuditSources()` call needed. Thunk sources
-(`() => process.env.HISTORY_SOURCE`) still resolve at runtime and must be
-registered normally.
+**Fastify / vanilla JS** — no decorators here; bake the hook options and a small scope wrapper instead:
+
+```ts
+import { createAuditContextHook } from 'mongoose-history-audit/fastify';
+import { runWithAuditContext } from 'mongoose-history-audit';
+
+// HTTP — extraction + channel baked once for the whole app, no per-route code
+fastify.addHook('onRequest', createAuditContextHook({ source: 'http', getModifiedBy: req => req.accountId }));
+
+// consumers / cron / background jobs — bake the scope into a wrapper:
+// pass the id per call, or omit it for a system record
+const audited = (fn, modifiedBy = null) => runWithAuditContext({ enabled: true, source: 'kafka', modifiedBy }, fn);
+
+audited(() => handleMessage(message), message.headers['x-user-id']); // → modified_by = header id
+audited(() => archiveRewards()); // → modified_by: null, source: 'kafka'
+```
+
+Self-registration is a **Nest factory** feature: a string `source` written into
+factory defaults or a per-call override registers itself — no
+`registerAuditSources()` call needed. The Fastify hook and the vanilla wrapper
+validate at use time, so a custom name must be registered first (built-ins like
+`kafka` / `http` need nothing). Thunk sources (`() => process.env.HISTORY_SOURCE`)
+resolve at runtime and must be registered normally.
 
 ## Transactions
 
