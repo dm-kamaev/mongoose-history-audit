@@ -178,7 +178,7 @@ describe('build_record (source and modified_by)', () => {
     });
 
     it('throws when the resolver supplies an unregistered source', () => {
-        setAuditContextResolver(() => ({ enabled: true, source: 'kafka' }));
+        setAuditContextResolver(() => ({ enabled: true, source: 'nats' }));
 
         expect(() => build_record('col', 'Model', new Types.ObjectId(), 'updated', 'updateMany', {}, options)).toThrow(
             /registerAuditSources/,

@@ -23,13 +23,13 @@ let resolver: AuditContextResolver | undefined;
 
 const scoped_context = new AsyncLocalStorage<AuditContext>();
 
-const BUILT_IN_SOURCES = ['http', 'cron', 'cli', 'rabbitmq', 'rpc', 'ws', 'graphql'];
+const BUILT_IN_SOURCES = ['http', 'cron', 'cli', 'rabbitmq', 'kafka', 'rpc', 'ws', 'graphql'];
 
 const known_sources = new Set<string>(BUILT_IN_SOURCES);
 
 /**
  * Registers extra source names accepted by validation. Required before a
- * custom channel (e.g. `'kafka'`) can be used — an unregistered value throws.
+ * custom channel (e.g. `'nats'`) can be used — an unregistered value throws.
  * Idempotent, additive; call once at application startup.
  */
 export function registerAuditSources(...names: string[]): void {

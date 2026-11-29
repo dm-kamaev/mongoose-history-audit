@@ -39,12 +39,15 @@ const DEFAULT_EXTRACTOR_BY_TYPE: Record<string, (context: ExecutionContext) => a
  * When the decorator is absent or disabled, the handler still runs inside a
  * context with `enabled: false` so a nested `runWithAuditContext` is the only
  * way to re-enable auditing — ambient state cannot leak between requests.
+ *
+ * An async `getModifiedBy` extractor is awaited before the handler runs, so
+ * its resolved id (not the Promise) reaches the audit record.
  */
 @Injectable()
 export class AuditTrailInterceptor implements NestInterceptor {
     constructor(private readonly reflector: Reflector) {}
 
-    intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
         const options = this.reflector.getAllAndOverride<boolean | AuditTrailOptions | undefined>(AUDIT_TRAIL_KEY, [
             context.getHandler(),
             context.getClass(),
@@ -54,6 +57,11 @@ export class AuditTrailInterceptor implements NestInterceptor {
         const audit_context: AuditContext & { source: AuditSource } = decorated
             ? this.createAuditContext(context, options as AuditTrailOptions)
             : { enabled: false, source: 'http' };
+
+        const maybe_promise = audit_context.modifiedBy as unknown;
+        if (maybe_promise && typeof (maybe_promise as PromiseLike<unknown>).then === 'function') {
+            audit_context.modifiedBy = (await maybe_promise) as AuditContext['modifiedBy'];
+        }
 
         return new Observable(subscriber => {
             let subscription: { unsubscribe(): void } | undefined;

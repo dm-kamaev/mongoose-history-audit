@@ -13,9 +13,14 @@ export interface AuditTrailOptions {
      * Receives the whole `ExecutionContext` so any transport can be read:
      * `ctx.switchToHttp().getRequest()` (HTTP), `ctx.getArgs()[2].req` (GraphQL
      * context under Apollo), `ctx.switchToRpc().getContext()` (gRPC metadata —
-     * note `get()` returns `string[]`), `ctx.switchToWs().getData()` (WebSocket).
+     * note `get()` returns `string[]`; Kafka/RabbitMQ — `getMessage().headers`),
+     * `ctx.switchToWs().getData()` (WebSocket).
      * Because guards run before interceptors, `request.user` set by an auth
      * guard is already visible for HTTP.
+     *
+     * May be async — a returned Promise is awaited before the handler runs.
+     * The resolved value must be an `ObjectId` / id string, otherwise the
+     * record gets `modified_by: null`.
      */
     getModifiedBy?: (context: ExecutionContext) => any;
     /**

@@ -8,7 +8,7 @@ Mongoose plugin that intercepts document changes and writes an **audit trail** (
 
 - Records `created` / `updated` / `deleted` actions with field-level diffs
 - `modified_by` — the id of the person who changed the data
-- `source` — the channel that produced the change (`http`, `cron`, `cli`, `rabbitmq`, `rpc`, `ws`, `graphql`, or your own, registered via `registerAuditSources()`)
+- `source` — the channel that produced the change (`http`, `cron`, `cli`, `rabbitmq`, `kafka`, `rpc`, `ws`, `graphql`, or your own, registered via `registerAuditSources()`)
 - Transaction-safe: history commits (or aborts) together with the data
 - Zero runtime dependencies
 
@@ -136,7 +136,7 @@ setAuditContextResolver(() => ({
 
 Scoped contexts (1–3) always win over the resolver.
 
-### CLI / cron
+### CLI / Cron
 
 `modified_by` defaults to `null` (system record). Two ways in — both funnel into the same core scope:
 
@@ -172,7 +172,7 @@ await runWithAuditContext(
 
 `modifiedBy` must be an `ObjectId` / id string / `null` — a **function is not a lazy resolver**: it fails `ObjectId.isValid` and is silently recorded as `null`.
 
-## Custom transports (gRPC / GraphQL / WS)
+## Custom transports (gRPC / Kafka / RabbitMQ / GraphQL / WS)
 
 The same interceptor covers every Nest transport — it reads `context.getType()`
 and builds the audit context per type:
@@ -209,6 +209,59 @@ Notes: guards run before interceptors, so `request.user` set by an auth guard is
 already visible for HTTP; the option may sit on the **class** (Reflector falls
 back from method to controller) and `source` must be registered when it is not
 built in — see [Extending sources](#extending-sources).
+
+### Kafka / RabbitMQ consumers
+
+`kafka` and `rabbitmq` are built-in sources. Every Nest microservice transport
+reports `context.getType() === 'rpc'`, so a `@MessagePattern` handler reads the
+id from the message — the payload (`getData()`) or the headers (`getContext()`
+is the transport's `KafkaContext` / `RmqContext`):
+
+```ts
+import { Ctx, MessagePattern, Payload } from '@nestjs/microservices';
+import { KafkaContext, RmqContext } from '@nestjs/microservices';
+import { AuditTrail } from 'mongoose-history-audit/nest';
+
+// Kafka — headers live on the raw message
+@MessagePattern('orders.created')
+@AuditTrail({
+    source: 'kafka',
+    getModifiedBy: ctx => ctx.switchToRpc().getContext().getMessage()?.headers?.['x-user-id'] ?? null,
+})
+handle_order(@Payload() order: Order, @Ctx() ctx: KafkaContext) {
+    ...
+}
+
+// RabbitMQ — headers live under properties
+@MessagePattern('orders.created')
+@AuditTrail({
+    source: 'rabbitmq',
+    getModifiedBy: ctx => ctx.switchToRpc().getContext().getMessage()?.properties?.headers?.['x-user-id'] ?? null,
+})
+handle_order(@Payload() order: Order, @Ctx() ctx: RmqContext) {
+    ...
+}
+
+// id in the message body — getData() is the payload
+@AuditTrail({ source: 'kafka', getModifiedBy: ctx => ctx.switchToRpc().getData()?.user_id ?? null })
+handle_body_order() { ... }
+```
+
+An **async** extractor is awaited before the handler runs
+(`getModifiedBy: async ctx => …`). The resolved value must be an `ObjectId` / id
+string — anything else is recorded as `modified_by: null`.
+
+**Consumer outside Nest** (kafka.js / amqplib) — open the core scope around the
+handler instead; no interceptor involved:
+
+```ts
+import { runWithAuditContext } from 'mongoose-history-audit';
+
+kafka.on('message', message =>
+    runWithAuditContext({ enabled: true, modifiedBy: message.headers['x-user-id'], source: 'kafka' }, () => handle_message(message)),
+);
+// → history: modified_by = <header id>, source: 'kafka'
+```
 
 ### Reusable preset decorator
 
@@ -351,15 +404,15 @@ By default `__v`, root `_id`, and `created_at`/`updated_at`/`createdAt`/`updated
 
 ## Extending sources
 
-The source is a plain open string. Built-ins (`http`, `cron`, `cli`, `rabbitmq`, `rpc`, `ws`, `graphql`) are pre-registered; a custom channel must be registered at startup or any use **throws** — except when it is baked into a preset factory (see below), which registers it for you:
+The source is a plain open string. Built-ins (`http`, `cron`, `cli`, `rabbitmq`, `kafka`, `rpc`, `ws`, `graphql`) are pre-registered; a custom channel must be registered at startup or any use **throws** — except when it is baked into a preset factory (see below), which registers it for you:
 
 ```ts
 import { registerAuditSources } from 'mongoose-history-audit';
 
-registerAuditSources('kafka', 'grpc'); // once, at application startup (direct API use)
+registerAuditSources('nats', 'grpc'); // once, at application startup (direct API use)
 
 await runWithAuditContext(
-    { enabled: true, modifiedBy, source: 'kafka' }, // ok — registered
+    { enabled: true, modifiedBy, source: 'nats' }, // ok — registered
     fn,
 );
 
@@ -433,7 +486,7 @@ Built and tested with TypeScript 7.0 (`tsc`). The repo runs ts-jest / typescript
 
 ```bash
 make install         # npm ci
-# jest --coverage: 165 tests (unit + mongodb-memory-server integration), 90% statements threshold
+# jest --coverage: 169 tests (unit + mongodb-memory-server integration), 90% statements threshold
 make test
 make lint            # eslint, zero warnings
 make typecheck       # tsc 7.0

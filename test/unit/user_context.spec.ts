@@ -77,8 +77,8 @@ describe('user_context (audit context resolver)', () => {
     });
 
     it('accepts an unregistered custom source string', () => {
-        setAuditContextResolver(() => ({ enabled: true, source: 'kafka' }));
-        expect(getAuditSource()).toBe('kafka');
+        setAuditContextResolver(() => ({ enabled: true, source: 'weird-channel' }));
+        expect(getAuditSource()).toBe('weird-channel');
     });
 
     it('has no source without a resolver', () => {
@@ -118,7 +118,7 @@ describe('user_context (audit context resolver)', () => {
     });
 
     it('runWithAuditContext throws for an unregistered source', () => {
-        expect(() => runWithAuditContext({ enabled: true, source: 'kafka' }, () => undefined)).toThrow(/registerAuditSources/);
+        expect(() => runWithAuditContext({ enabled: true, source: 'nats' }, () => undefined)).toThrow(/registerAuditSources/);
     });
 
     it('runWithAuditContext isolates overlapping calls and does not swap the resolver', async () => {
@@ -152,41 +152,42 @@ describe('source registry', () => {
         resetAuditSources();
     });
 
-    it('knows the four built-in sources', () => {
-        for (const name of ['http', 'cron', 'cli', 'rabbitmq']) {
+    it('knows the built-in sources', () => {
+        for (const name of ['http', 'cron', 'cli', 'rabbitmq', 'kafka', 'rpc', 'ws', 'graphql']) {
             expect(isKnownSource(name)).toBe(true);
         }
     });
 
     it('does not know unregistered custom sources', () => {
-        expect(isKnownSource('kafka')).toBe(false);
+        expect(isKnownSource('nats')).toBe(false);
     });
 
     it('registerAuditSources adds names', () => {
-        registerAuditSources('kafka', 'grpc');
-        expect(isKnownSource('kafka')).toBe(true);
+        registerAuditSources('nats', 'grpc');
+        expect(isKnownSource('nats')).toBe(true);
         expect(isKnownSource('grpc')).toBe(true);
     });
 
     it('registerAuditSources is additive and ignores empty names', () => {
-        registerAuditSources('kafka');
+        registerAuditSources('nats');
         registerAuditSources('grpc', '');
-        expect(isKnownSource('kafka')).toBe(true);
+        expect(isKnownSource('nats')).toBe(true);
         expect(isKnownSource('grpc')).toBe(true);
         expect(isKnownSource('http')).toBe(true);
     });
 
     it('resetAuditSources restores only the built-ins', () => {
-        registerAuditSources('kafka');
+        registerAuditSources('nats');
         resetAuditSources();
-        expect(isKnownSource('kafka')).toBe(false);
+        expect(isKnownSource('nats')).toBe(false);
         expect(isKnownSource('http')).toBe(true);
+        expect(isKnownSource('kafka')).toBe(true);
     });
 
     describe('resolveSource', () => {
         it('resolves a thunk at call time', () => {
-            registerAuditSources('kafka');
-            expect(resolveSource(() => 'kafka')).toBe('kafka');
+            registerAuditSources('nats');
+            expect(resolveSource(() => 'nats')).toBe('nats');
             expect(resolveSource(() => 'cron')).toBe('cron');
         });
 
@@ -197,18 +198,19 @@ describe('source registry', () => {
         });
 
         it('throws for an unregistered value', () => {
-            expect(() => resolveSource('kafka')).toThrow(AuditError);
-            expect(() => resolveSource('kafka')).toThrow('Unknown audit source "kafka"');
-            expect(() => resolveSource('kafka')).toThrow('registerAuditSources');
+            expect(() => resolveSource('nats')).toThrow(AuditError);
+            expect(() => resolveSource('nats')).toThrow('Unknown audit source "nats"');
+            expect(() => resolveSource('nats')).toThrow('registerAuditSources');
         });
 
         it('accepts a registered value', () => {
-            registerAuditSources('kafka');
-            expect(resolveSource('kafka')).toBe('kafka');
+            registerAuditSources('nats');
+            expect(resolveSource('nats')).toBe('nats');
         });
 
         it('accepts built-in values', () => {
             expect(resolveSource('cron')).toBe('cron');
+            expect(resolveSource('kafka')).toBe('kafka');
         });
     });
 });
