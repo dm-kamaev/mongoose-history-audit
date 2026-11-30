@@ -1,4 +1,3 @@
-export { SYSTEM_AUDIT_MODIFIED_BY } from './context/constants';
 export { AuditError } from './context/errors';
 export type {
     AuditAction,
@@ -9,17 +8,6 @@ export type {
     AuditSource,
     AuditTrailPluginOptions,
 } from './context/types';
-export {
-    assertAuditSource,
-    getAuditContext,
-    getAuditModifiedBy,
-    getAuditSource,
-    isAuditEnabled,
-    isKnownSource,
-    registerAuditSources,
-    resolveSource,
-    runWithAuditContext,
-    setAuditContextResolver,
-} from './context/user_context';
+export { getAuditContext, registerAuditSources, runWithAuditContext, setAuditContextResolver } from './context/user_context';
 export type { AuditContext, AuditContextResolver } from './context/user_context';
 export { auditTrailPlugin } from './plugin/audit_trail_plugin';

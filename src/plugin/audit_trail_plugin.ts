@@ -3,7 +3,7 @@ import { AuditTrailPluginOptions, AuditRecord } from '../context/types';
 import { AuditError } from '../context/errors';
 import { deep_diff } from './deep_diff';
 import { has_only_plain_fields, collect_update_paths, filter_changes_by_paths } from './helpers';
-import { isAuditEnabled, getAuditModifiedBy, getAuditSource } from '../context/user_context';
+import { isAuditEnabled } from '../context/user_context';
 import { get_transaction_session, with_session } from './transaction';
 import { build_record, write_history_records, handle_history_error, log_history_warning, get_omit_paths } from './record';
 
@@ -631,4 +631,3 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
 
 // Re-exported for tests and advanced consumers that build records manually.
 export { build_record, write_history_records };
-export { getAuditModifiedBy, getAuditSource };

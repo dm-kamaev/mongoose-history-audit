@@ -351,20 +351,14 @@ handlers, ALS scoping) is intentionally **not** overridable.
 
 ### `mongoose-history-audit` (core)
 
-| Export                                             | Description                                                          |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| `auditTrailPlugin`                                 | The Mongoose plugin — `schema.plugin(auditTrailPlugin, options)`     |
-| `runWithAuditContext(ctx, fn)`                     | Runs `fn` inside an audit scope; the primary way to set `modifiedBy` |
-| `setAuditContextResolver(fn)`                      | Registers an app-wide context fallback (e.g. CLS-backed)             |
-| `getAuditContext()`                                | Current context (scoped → resolver → `undefined`)                    |
-| `isAuditEnabled()`                                 | Whether auditing is active right now                                 |
-| `getAuditModifiedBy()`                             | Resolved `modifiedBy` as `ObjectId \| null`                          |
-| `getAuditSource()`                                 | Current source of the change (`http`, `cron`, …)                     |
-| `registerAuditSources(...names)`                   | Registers custom channels; any other use **throws**                  |
-| `isKnownSource(name)`                              | Whether a channel is built-in or registered                          |
-| `assertAuditSource(name)` / `resolveSource(value)` | Validation helpers used by the integrations                          |
-| `AuditError`                                       | Error thrown for library misuse (catch via `instanceof AuditError`)  |
-| `SYSTEM_AUDIT_MODIFIED_BY`                         | `null` sentinel for system records                                   |
+| Export                           | Description                                                          |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `auditTrailPlugin`               | The Mongoose plugin — `schema.plugin(auditTrailPlugin, options)`     |
+| `runWithAuditContext(ctx, fn)`   | Runs `fn` inside an audit scope; the primary way to set `modifiedBy` |
+| `setAuditContextResolver(fn)`    | Registers an app-wide context fallback (e.g. CLS-backed)             |
+| `getAuditContext()`              | Current context (scoped → resolver → `undefined`)                    |
+| `registerAuditSources(...names)` | Registers custom channels; any other use **throws**                  |
+| `AuditError`                     | Error thrown for library misuse (catch via `instanceof AuditError`)  |
 
 Types: `AuditContext`, `AuditContextResolver`, `AuditSource`, `AuditRecord`, `AuditAction`, `AuditChange`, `AuditTrailPluginOptions`, `AuditLogger`, `AuditMetadataContext`.
 
@@ -377,7 +371,6 @@ Types: `AuditContext`, `AuditContextResolver`, `AuditSource`, `AuditRecord`, `Au
 | `createAuditContextDecorator(defaults)` | Factory for named preset `@AuditContext` decorators (baked string `source` self-registers)          |
 | `createAuditTrailDecorator(defaults)`   | Factory for named preset `@AuditTrail` decorators (baked string `source` self-registers)            |
 | `AuditTrailInterceptor`                 | Global interceptor — **required** for `@AuditTrail`; extend it via `protected createAuditContext()` |
-| `AUDIT_TRAIL_KEY`                       | Metadata key read by the interceptor (Reflector)                                                    |
 
 Types: `AuditContextOptions`, `AuditTrailOptions`.
 
@@ -386,6 +379,8 @@ Types: `AuditContextOptions`, `AuditTrailOptions`.
 | Export                             | Description                                                             |
 | ---------------------------------- | ----------------------------------------------------------------------- |
 | `createAuditContextHook(options?)` | `onRequest` hook that activates the audit context for the whole request |
+
+Types: `AuditContextHookOptions`.
 
 ## Record format
 
