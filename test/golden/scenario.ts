@@ -4,6 +4,8 @@ import { runWithAuditContext, registerAuditSources } from '../../src/context/use
 export const GOLDEN_USER = '64e5faee64e5faee64e5faee';
 export const ELEMENT_A = '64f0a1c2cf6d2db7f599b212';
 export const ELEMENT_B = '64f0a1c2cf6d2db7f599b213';
+export const ELEMENT_C = '64f0a1c2cf6d2db7f599b214';
+export const BLOCK = '64f0a1c2cf6d2db7f599b216';
 
 /** Main matrix (pass A) doc ids. */
 export const MAIN_IDS = {
@@ -18,7 +20,7 @@ export const MAIN_IDS = {
     grpc_doc: '64f0a1c2cf6d2db7f599b209',
     kafka_doc: '64f0a1c2cf6d2db7f599b210',
     tx_commit: '64f0a1c2cf6d2db7f599b211',
-    tx_rollback: '64f0a1c2cf6d2db7f599b212',
+    tx_rollback: '64f0a1c2cf6d2db7f599b215',
 } as const;
 
 /** Snapshot pass (diffOnly: false) doc ids — must not collide with the main pass. */
@@ -112,6 +114,25 @@ export async function run_scenario(
             },
         }),
     );
+
+    // array mutations on the id-keyed subdocument array: add, remove, reorder
+    await open(() => Model.updateOne({ _id: oid(MAIN_IDS.arr) }, { $push: { assignments: { _id: oid(ELEMENT_C), priority: 300 } } }));
+    await open(() => Model.updateOne({ _id: oid(MAIN_IDS.arr) }, { $pull: { assignments: { _id: oid(ELEMENT_B) } } }));
+    await open(() =>
+        Model.updateOne(
+            { _id: oid(MAIN_IDS.arr) },
+            {
+                $set: {
+                    assignments: [
+                        { _id: oid(ELEMENT_C), priority: 300 },
+                        { _id: oid(ELEMENT_A), priority: 150 },
+                    ],
+                },
+            },
+        ),
+    );
+    // scalar ObjectId array mutation
+    await open(() => Model.updateOne({ _id: oid(MAIN_IDS.arr) }, { $push: { blocks: oid(BLOCK) } }));
 
     await open(() => Model.create({ _id: oid(MAIN_IDS.secret_doc), name: 'meta', secret: 'hidden' }));
 
