@@ -1,7 +1,7 @@
 {
     "name": "mongoose-history-audit",
     "version": "1.0.0",
-    "description": "Mongoose plugin that intercepts document changes and writes an audit trail (diff history) to a dedicated collection, with AsyncLocalStorage context for tracking who changed the data.",
+    "description": "Mongoose plugin that intercepts document changes and writes an audit trail (diff history) to a dedicated collection, with AsyncLocalStorage context for tracking who changed the data, with NestJS and Fastify support.",
     "keywords": [
         "mongoose",
         "mongodb",
