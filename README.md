@@ -425,7 +425,7 @@ History collection fields are **snake_case**:
 | `created_at`       | `Date`                                | When the history record was written                        |
 
 - Values keep their **original BSON types** (`Date`, `ObjectId`) — no stringification
-- Subdocument arrays with `_id` shrink to only the elements that changed (added → `old: []`, removed → `new: []`, modified → one version per side)
+- Subdocument arrays with `_id` shrink to only the elements that changed (added → `old: []`, removed → `new: []`, modified → one version per side; a pure reorder falls back to the full array on both sides, since order is part of the value)
 - `diffOnly: false` (option) additionally stores `old_document` / `current_document` snapshots
 
 ### Omit rules
@@ -553,7 +553,7 @@ Built and tested with TypeScript 7.0 (`tsc`). The repo runs ts-jest / typescript
 
 ```bash
 make install         # npm ci
-# jest --coverage: 178 tests (unit + mongodb-memory-server integration + golden outputs), 90% statements threshold
+# jest --coverage: 179 tests (unit + mongodb-memory-server integration + golden outputs), 90% statements threshold
 make test
 make lint            # eslint, zero warnings
 make typecheck       # tsc 7.0

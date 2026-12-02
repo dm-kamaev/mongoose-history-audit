@@ -598,25 +598,6 @@
         "action": "updated",
         "changes": {
             "priority": {
-                "new": 1,
-                "old": 10
-            }
-        },
-        "collection_name": "goldenaudits",
-        "created_at": "<date>",
-        "document_id": "<oid:1>",
-        "metadata": {
-            "tag": "tag:alpha"
-        },
-        "method": "save",
-        "model_name": "GoldenAudit",
-        "modified_by": "<oid:2>",
-        "source": "http"
-    },
-    {
-        "action": "updated",
-        "changes": {
-            "priority": {
                 "new": 2,
                 "old": 1
             }

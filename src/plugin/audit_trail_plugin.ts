@@ -241,7 +241,7 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
             if (ctx.save_is_new) {
                 await write_history_records(model, opts, [created_record(model, this._id, 'save', current)], session);
             } else if (ctx.old) {
-                const allowed_paths = ctx.modified_paths?.length ? new Set<string>(ctx.modified_paths) : null;
+                const allowed_paths = ctx.modified_paths ? new Set<string>(ctx.modified_paths) : null;
                 const record = updated_record(model, this._id, 'save', ctx.old, current, allowed_paths);
                 if (record) {
                     await write_history_records(model, opts, [record], session);

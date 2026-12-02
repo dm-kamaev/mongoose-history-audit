@@ -52,9 +52,9 @@ function oid(hex: string): Types.ObjectId {
 export async function run_scenario(
     Model: any,
     open: ContextOpener,
-    opts: { snapshot?: boolean; ids?: { snap: string }; summary?: ScenarioSummary } = {},
+    opts: { snapshot?: boolean; ids?: { snap: string } } = {},
 ): Promise<ScenarioSummary> {
-    const summary: ScenarioSummary = opts.summary ?? { unregistered_error: null };
+    const summary: ScenarioSummary = { unregistered_error: null };
 
     if (opts.snapshot) {
         const snap_id = opts.ids?.snap ?? SNAPSHOT_IDS.snap;

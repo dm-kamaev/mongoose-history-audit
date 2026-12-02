@@ -97,6 +97,16 @@ describe('auditTrailPlugin (mongodb in memory)', () => {
             expect(await read_history({ action: 'updated' })).toHaveLength(0);
         });
 
+        it('does not write a record for a stale no-op save', async () => {
+            const Model = fresh_model('SaveStaleNoop');
+            const doc = await with_context(() => Model.create({ name: 'same', priority: 1 }));
+            await with_context(() => Model.updateOne({ _id: doc._id }, { $set: { priority: 2 } }));
+            await with_context(() => doc.save());
+
+            expect(await read_history({ action: 'updated', method: 'save' })).toHaveLength(0);
+            expect((await Model.findById(doc._id).lean())!.priority).toBe(2);
+        });
+
         it('writes nothing when the audit context is disabled', async () => {
             const Model = fresh_model('SaveDisabled');
             await Model.create({ name: 'no-context' });
