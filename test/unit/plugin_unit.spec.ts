@@ -303,7 +303,7 @@ describe('write_history_records (session and error policy)', () => {
         }
     });
 
-    it('logs the same error object only once', async () => {
+    it('logs every failed write without global suppression', async () => {
         const { model, insertOne } = mockModel();
         const failure = new Error('insert failed');
         insertOne.mockRejectedValue(failure);
@@ -312,7 +312,7 @@ describe('write_history_records (session and error policy)', () => {
         await write_history_records(model, { ...options, logger: { error } }, [record]);
         await write_history_records(model, { ...options, logger: { error } }, [record]);
 
-        expect(error).toHaveBeenCalledTimes(1);
+        expect(error).toHaveBeenCalledTimes(2);
     });
 
     it('logs a frozen error object without throwing', async () => {

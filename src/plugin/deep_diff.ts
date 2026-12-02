@@ -70,6 +70,30 @@ function strip_omitted(value: any, path: string, omit: Set<string>, omit_top_lev
     return value;
 }
 
+function compute_omit_sets(raw_paths: string[]): { omit: Set<string>; omit_top_level: Set<string>; wildcards: string[][] } {
+    const anchored = raw_paths.filter(path => path.startsWith(ANCHOR)).map(path => path.slice(ANCHOR.length));
+    const free = raw_paths.filter(path => !path.startsWith(ANCHOR));
+    // Anchored paths match by exact path only, so they never reach nested levels.
+    return {
+        omit: new Set([...free, ...anchored.filter(Boolean)]),
+        omit_top_level: new Set(free.filter(path => !path.includes('.'))),
+        wildcards: free.filter(path => path.includes('.') && path.split('.').includes(WILDCARD)).map(path => path.split('.')),
+    };
+}
+
+/**
+ * Returns a copy of `value` with `omit_paths` removed at any depth. Used to keep
+ * user-designated fields (e.g. secrets) out of the stored `old_document` /
+ * `current_document` snapshots — `omitPaths` reaches those too, not only `changes`.
+ */
+export function strip_omitted_paths(value: any, omit_paths: string[]): any {
+    if (value === null || value === undefined) {
+        return value;
+    }
+    const { omit, omit_top_level, wildcards } = compute_omit_sets([...new Set(omit_paths)]);
+    return strip_omitted(value, '', omit, omit_top_level, wildcards);
+}
+
 function leaf_equals(a: any, b: any): boolean {
     if (is_object_id(a) || is_object_id(b)) {
         return is_object_id(a) && is_object_id(b) && String(a) === String(b);
@@ -185,13 +209,7 @@ export function diff_elements_by_id(old_array: any[], new_array: any[]): AuditCh
 }
 
 export function deep_diff(old_object: any, new_object: any, omit_paths: string[] = [], prefix = ''): Record<string, AuditChange> | null {
-    const raw_paths = [...new Set([...DEFAULT_OMIT_PATHS, ...omit_paths])];
-    const anchored = raw_paths.filter(path => path.startsWith(ANCHOR)).map(path => path.slice(ANCHOR.length));
-    const free = raw_paths.filter(path => !path.startsWith(ANCHOR));
-    // Anchored paths match by exact path only, so they never reach nested levels.
-    const omit = new Set([...free, ...anchored.filter(Boolean)]);
-    const omit_top_level = new Set(free.filter(path => !path.includes('.')));
-    const wildcards = free.filter(path => path.includes('.') && path.split('.').includes(WILDCARD)).map(path => path.split('.'));
+    const { omit, omit_top_level, wildcards } = compute_omit_sets([...new Set([...DEFAULT_OMIT_PATHS, ...omit_paths])]);
 
     const old_stripped = strip_omitted(old_object ?? {}, '', omit, omit_top_level, wildcards);
     const new_stripped = strip_omitted(new_object ?? {}, '', omit, omit_top_level, wildcards);

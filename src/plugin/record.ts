@@ -1,8 +1,7 @@
 import { ClientSession } from 'mongoose';
 import { AuditLogger, AuditRecord, AuditTrailPluginOptions } from '../context/types';
 import { assertAuditSource, getAuditSource, getAuditModifiedBy } from '../context/user_context';
-
-const logged_errors = new WeakSet<object>();
+import { strip_omitted_paths } from './deep_diff';
 
 function fallback_log(message: string, err?: any): void {
     const details = err === undefined ? '' : `: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`;
@@ -10,12 +9,6 @@ function fallback_log(message: string, err?: any): void {
 }
 
 function log_history_error(logger: AuditLogger | undefined, message: string, err: any): void {
-    if (err && typeof err === 'object') {
-        if (logged_errors.has(err)) {
-            return;
-        }
-        logged_errors.add(err);
-    }
     if (logger) {
         logger.error(message, err);
     } else {
@@ -81,8 +74,8 @@ export function build_record(
     };
 
     if (!options.diffOnly) {
-        record.old_document = old_document;
-        record.current_document = current_document;
+        record.old_document = strip_omitted_paths(old_document, options.omitPaths ?? []);
+        record.current_document = strip_omitted_paths(current_document, options.omitPaths ?? []);
     }
 
     if (options.metadata) {

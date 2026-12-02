@@ -1,8 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Types } from 'mongoose';
-import { SYSTEM_AUDIT_MODIFIED_BY } from './constants';
 import { AuditError } from './errors';
 import { AuditSource } from './types';
+
+/** Marker value for a system record — no user was responsible for the change. */
+const SYSTEM_AUDIT_MODIFIED_BY: null = null;
 
 /**
  * Context of the current audit operation, resolved by the consumer.

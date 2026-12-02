@@ -173,6 +173,18 @@ describe('auditTrailPlugin (mongodb in memory)', () => {
             expect(records[0].changes.priority.new).toBe(5);
             expect(records[0].changes.name.new).toBe('upserted');
         });
+
+        it('findOneAndReplace writes a full-document diff record (no path filter)', async () => {
+            const Model = fresh_model('FindOneAndReplace');
+            const doc = await with_context(() => Model.create({ name: 'a', priority: 1 }));
+            await with_context(() => Model.findOneAndReplace({ _id: doc._id }, { name: 'b', priority: 5 }));
+
+            const records = await read_history({ action: 'updated' });
+            expect(records).toHaveLength(1);
+            expect(records[0].method).toBe('findOneAndReplace');
+            expect(records[0].changes.name).toEqual({ old: 'a', new: 'b' });
+            expect(records[0].changes.priority).toEqual({ old: 1, new: 5 });
+        });
     });
 
     describe('deletes', () => {
@@ -255,6 +267,20 @@ describe('auditTrailPlugin (mongodb in memory)', () => {
             );
             const after = await read_history();
             expect(after.map(r => r.action)).toEqual(['created', 'updated']);
+        });
+
+        it('bulkWrite replaceOne writes a full-document diff record (no path filter)', async () => {
+            const Model = fresh_model('BulkReplace');
+            const doc = await with_context(() => Model.create({ name: 'a', priority: 1 }));
+            await with_context(() =>
+                Model.bulkWrite([{ replaceOne: { filter: { _id: doc._id }, replacement: { name: 'b', priority: 5 } } }]),
+            );
+
+            const records = await read_history({ action: 'updated' });
+            expect(records).toHaveLength(1);
+            expect(records[0].method).toBe('bulkWrite');
+            expect(records[0].changes.name).toEqual({ old: 'a', new: 'b' });
+            expect(records[0].changes.priority).toEqual({ old: 1, new: 5 });
         });
     });
 
@@ -347,6 +373,34 @@ describe('auditTrailPlugin (mongodb in memory)', () => {
             expect(record.old_document.priority).toBe(1);
             expect(record.current_document.priority).toBe(2);
             expect(record.old_document._id).toBeDefined();
+        });
+
+        it('keeps omitPaths fields (secrets) out of the snapshots', async () => {
+            const schema = make_schema();
+            schema.plugin(auditTrailPlugin, { ...options, diffOnly: false, omitPaths: ['secret'] });
+            const Model = model_for(schema, 'DiffOnlyFalseOmit');
+
+            await with_context(() => Model.create({ name: 'snap', priority: 1, secret: 'hidden' }));
+
+            const [record] = await read_history({ action: 'created' });
+            expect(record.current_document.name).toBe('snap');
+            expect(record.current_document.secret).toBeUndefined();
+            expect(record.old_document).toEqual({});
+        });
+    });
+
+    describe('maxSnapshotDocuments', () => {
+        it('skips history and warns when updateMany exceeds the cap', async () => {
+            const schema = make_schema();
+            const warn = jest.fn();
+            schema.plugin(auditTrailPlugin, { ...options, maxSnapshotDocuments: 1, logger: { error: jest.fn(), warn } });
+            const Model = model_for(schema, 'MaxSnapUpdate');
+
+            await with_context(() => Model.create([{ name: 'm1' }, { name: 'm2' }]));
+            await with_context(() => Model.updateMany({}, { $set: { priority: 9 } }));
+
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('matched more than 1'));
+            expect(await read_history({ action: 'updated' })).toHaveLength(0);
         });
     });
 

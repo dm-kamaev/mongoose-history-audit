@@ -134,6 +134,9 @@ const DELETE_KINDS = ['deleteOne', 'deleteMany'];
  *   its history commit together or not at all. Without a transaction (no
  *   session, or a session outside `startTransaction`) the failure is logged
  *   and swallowed: the change is already applied and cannot be rolled back.
+ * - A pre-hook snapshot (read) failure inside a transaction also aborts it:
+ *   with no known pre-image there is no trustworthy history record, so the
+ *   audit keeps its completeness guarantee at the cost of the data write.
  */
 export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOptions) {
     // Cast as any to tolerate the middleware signature difference between Mongoose 8 and 9.
@@ -519,6 +522,7 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
         const session = bulk_options?.session ?? get_transaction_session(this);
         const max_snapshot = opts.maxSnapshotDocuments ?? DEFAULT_MAX_SNAPSHOT_DOCUMENTS;
         // Index-aligned snapshots: snapshots[i] corresponds to operations[i].
+        // shortcut: one find() per bulkWrite operation (O(N) round-trips before the write), when batches regularly exceed ~100 ops, batch the snapshot queries by filter.
         const snapshots: any[] = new Array(operations?.length ?? 0).fill(null);
         // `_id`s that earlier delete operations in this batch will remove. Later
         // operations no longer match them, so snapshot filters must exclude them.

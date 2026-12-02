@@ -432,6 +432,8 @@ History collection fields are **snake_case**:
 
 By default `__v`, root `_id`, and `created_at`/`updated_at`/`createdAt`/`updatedAt` are excluded from `changes`. Extend via `omitPaths`:
 
+`omitPaths` also strips the same fields from the `old_document` / `current_document` snapshots (`diffOnly: false`), so a field you omit (e.g. a secret) is not stored anywhere in the history record.
+
 | Rule       | Meaning                   | Example         |
 | ---------- | ------------------------- | --------------- |
 | plain name | prune key at any depth    | `secret`        |
@@ -522,7 +524,9 @@ resolve at runtime and must be registered normally.
 
 When the operation runs with a session (query/document options, `bulkWrite` options, or `connection.transaction()` with `transactionAsyncLocalStorage`), the plugin joins it: snapshots, re-reads and the history insert run in the same transaction.
 
+- **`connection.transaction()` needs `mongoose.set('transactionAsyncLocalStorage', true)`** (or an explicit `session`) — without it the plugin sees no session and writes history outside the transaction, so it is **not** atomic. This is a mongoose opt-in, not a plugin default.
 - History failure **inside an active transaction** → rethrown, caller's transaction aborts (data + history commit together or not at all)
+- A pre-hook snapshot (read) failure inside an active transaction also aborts it — no pre-image means no trustworthy record, so completeness wins over the data write
 - Without a transaction → logged and swallowed (the data change already applied)
 - Enable automatic session pickup: `mongoose.set('transactionAsyncLocalStorage', true)`
 
@@ -553,7 +557,7 @@ Built and tested with TypeScript 7.0 (`tsc`). The repo runs ts-jest / typescript
 
 ```bash
 make install         # npm ci
-# jest --coverage: 179 tests (unit + mongodb-memory-server integration + golden outputs), 90% statements threshold
+# jest --coverage: 183 tests (unit + mongodb-memory-server integration + golden outputs), 90% statements threshold
 make test
 make lint            # eslint, zero warnings
 make typecheck       # tsc 7.0

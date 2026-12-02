@@ -22,7 +22,7 @@ export interface AuditLogger {
 export interface AuditRecord {
     collection_name: string;
     model_name: string;
-    document_id: Types.ObjectId;
+    document_id: Types.ObjectId | string;
     action: AuditAction;
     method: string;
     changes: Record<string, AuditChange>;
