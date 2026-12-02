@@ -33,6 +33,7 @@ golden.update:
 badge: test
 	coverage-badges
 
+# npm login if not access
 publish:
 	npm publish --access public
 
