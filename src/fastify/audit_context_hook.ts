@@ -4,6 +4,7 @@ export interface AuditContextHookOptions {
     /**
      * Extracts the id of the person who changed the data from the request.
      * Defaults to `request.user?._id ?? request.user?.id ?? null`.
+     * May be async — a returned Promise is awaited before the request runs.
      */
     getModifiedBy?: (request: any) => any;
     /** Channel recorded in the `source` field. Defaults to `'http'`. */
@@ -30,13 +31,22 @@ export function createAuditContextHook(options: AuditContextHookOptions = {}): (
     const extract = options.getModifiedBy ?? ((request: any) => request?.user?._id ?? request?.user?.id ?? null);
 
     return (request, _reply, done) => {
-        const context: AuditContext & { source: string } = {
-            enabled: true,
-            modifiedBy: extract(request),
-            source: resolveSource(options.source ?? 'http'),
+        const finish = (modifiedBy: any) => {
+            const context: AuditContext & { source: string } = {
+                enabled: true,
+                modifiedBy,
+                source: resolveSource(options.source ?? 'http'),
+            };
+            // Calling `done` inside als.run propagates the store to every async
+            // continuation Fastify starts for the rest of this request.
+            runWithAuditContext(context, () => done());
         };
-        // Calling `done` inside als.run propagates the store to every async
-        // continuation Fastify starts for the rest of this request.
-        runWithAuditContext(context, () => done());
+        const extracted = extract(request);
+        if (extracted && typeof (extracted as PromiseLike<unknown>).then === 'function') {
+            // eslint-disable-next-line promise/no-callback-in-promise -- Fastify's done() contract
+            (extracted as Promise<any>).then(finish).catch(done);
+        } else {
+            finish(extracted);
+        }
     };
 }

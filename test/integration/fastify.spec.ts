@@ -145,6 +145,35 @@ describe('Fastify integration', () => {
         await custom_fastify.close();
     });
 
+    it('awaits an async getModifiedBy before activating the context', async () => {
+        const async_fastify = Fastify();
+        async_fastify.addHook(
+            'onRequest',
+            createAuditContextHook({
+                getModifiedBy: async (req: any) => {
+                    await Promise.resolve();
+                    return req.headers['x-account-id'];
+                },
+            }),
+        );
+        async_fastify.post('/docs', async (req: any) => {
+            await Model.create({ name: (req.body as any).name });
+            return { ok: true };
+        });
+        await async_fastify.ready();
+
+        await async_fastify.inject({
+            method: 'POST',
+            url: '/docs',
+            headers: { 'x-account-id': user_header_id },
+            payload: { name: 'async-mod' },
+        });
+
+        const [record] = await read_history({ action: 'created' });
+        expect(String(record.modified_by)).toBe(user_header_id);
+        await async_fastify.close();
+    });
+
     it('uses the default http channel when no source option is given', async () => {
         await fastify.inject({ method: 'POST', url: '/docs', payload: { name: 'init' } });
         const [record] = await read_history({ action: 'created' });

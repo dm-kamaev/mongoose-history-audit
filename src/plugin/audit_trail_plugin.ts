@@ -32,7 +32,7 @@ export function ensure_upsert_document_id(
     query?: Record<string, any>,
     is_replacement?: boolean,
 ): {
-    document_id: Types.ObjectId | null;
+    document_id: Types.ObjectId | string | null;
     update: Record<string, any>;
 } {
     // Pipeline (Array) and non-object updates cannot carry an injected `_id`.
@@ -40,17 +40,22 @@ export function ensure_upsert_document_id(
         return { document_id: null, update };
     }
 
+    // Custom (e.g. String) `_id` values are kept as-is — only id-like values
+    // are converted to ObjectId, anything else would throw.
+    const to_document_id = (value: any): Types.ObjectId | string =>
+        value instanceof Types.ObjectId ? value : Types.ObjectId.isValid(value) ? new Types.ObjectId(value) : value;
+
     // If the filter pins `_id` to a single value, MongoDB uses it for the
     // upserted document. Injecting another `_id` would hit the immutable `_id`
     // field (ImmutableField) or, for replacements, produce a duplicate `_id`.
     const query_id = get_equality_id(query);
     if (query_id !== null && query_id !== undefined) {
-        return { document_id: new Types.ObjectId(query_id), update };
+        return { document_id: to_document_id(query_id), update };
     }
 
     const existing_id = update._id ?? update.$set?._id ?? update.$setOnInsert?._id;
     if (existing_id !== null && existing_id !== undefined) {
-        return { document_id: new Types.ObjectId(existing_id), update };
+        return { document_id: to_document_id(existing_id), update };
     }
 
     // Generate a fresh id on every call and never mutate the caller's update:
@@ -349,7 +354,7 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
             }
 
             if (!existing_docs.length) {
-                if (query_options.upsert && query_options.upsert !== false) {
+                if (query_options.upsert) {
                     const { document_id, update: update_with_id } = ensure_upsert_document_id(update, this.getQuery());
                     this.setUpdate(update_with_id);
                     if (document_id) {
@@ -572,7 +577,12 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
             const update_ids = snapshots
                 .filter(snapshot => snapshot && UPDATE_KINDS.includes(snapshot.kind))
                 .flatMap(snapshot => snapshot.olds.map((old: any) => old._id));
-            const currents = update_ids.length ? await with_session(this.find({ _id: { $in: update_ids } }), session).lean() : [];
+            const insert_ids = (operations ?? [])
+                .map((op: any, i: number) => (op?.insertOne ? (op.insertOne.document?._id ?? result?.insertedIds?.[i]) : null))
+                .filter(Boolean);
+            const upserted_ids = Object.values(result?.upsertedIds ?? {});
+            const read_ids = [...update_ids, ...insert_ids, ...upserted_ids];
+            const currents = read_ids.length ? await with_session(this.find({ _id: { $in: read_ids } }), session).lean() : [];
             const by_id = new Map(currents.map((doc: any) => [String(doc._id), doc]));
 
             for (let i = 0; i < (operations ?? []).length; i++) {
@@ -588,11 +598,20 @@ export function auditTrailPlugin(schema: Schema, options: AuditTrailPluginOption
                     if (!document_id) {
                         continue;
                     }
-                    const current = await with_session(this.findById(document_id), session).lean();
+                    const current = by_id.get(String(document_id));
                     if (current) {
                         records.push(created_record(this, document_id, 'bulkWrite', current));
                     }
                 } else if (UPDATE_KINDS.includes(kind)) {
+                    // An upsert that matched nothing inserted a document: record the creation.
+                    const upserted_id = result?.upsertedIds?.[i];
+                    if (upserted_id) {
+                        const current = by_id.get(String(upserted_id));
+                        if (current) {
+                            records.push(created_record(this, upserted_id, 'bulkWrite', current));
+                        }
+                        continue;
+                    }
                     const snapshot = snapshots[i];
                     if (!snapshot) {
                         continue;

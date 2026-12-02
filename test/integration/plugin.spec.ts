@@ -227,6 +227,25 @@ describe('auditTrailPlugin (mongodb in memory)', () => {
             expect(deleted).toHaveLength(1);
             expect(deleted[0].method).toBe('bulkWrite');
         });
+
+        it('bulkWrite upsert without a match writes a created record', async () => {
+            const Model = fresh_model('BulkUpsert');
+            await with_context(() =>
+                Model.bulkWrite([{ updateOne: { filter: { name: 'ghost' }, update: { $set: { priority: 5 } }, upsert: true } }]),
+            );
+
+            const records = await read_history();
+            expect(records).toHaveLength(1);
+            expect(records[0].action).toBe('created');
+            expect(records[0].method).toBe('bulkWrite');
+            expect(records[0].changes.name.new).toBe('ghost');
+
+            await with_context(() =>
+                Model.bulkWrite([{ updateOne: { filter: { name: 'ghost' }, update: { $set: { priority: 6 } }, upsert: true } }]),
+            );
+            const after = await read_history();
+            expect(after.map(r => r.action)).toEqual(['created', 'updated']);
+        });
     });
 
     describe('array element diffs', () => {

@@ -1,0 +1,673 @@
+[
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "bulk-new",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:6>",
+        "metadata": {
+            "tag": "tag:bulk-new"
+        },
+        "method": "bulkWrite",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "i1",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:4>",
+        "metadata": {
+            "tag": "tag:i1"
+        },
+        "method": "insertMany",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "i2",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:5>",
+        "metadata": {
+            "tag": "tag:i2"
+        },
+        "method": "insertMany",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "meta",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:10>",
+        "metadata": {
+            "tag": "tag:meta"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "system-doc",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:11>",
+        "metadata": {
+            "tag": "tag:system-doc"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": null,
+        "source": "cron"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "grpc-doc",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:12>",
+        "metadata": {
+            "tag": "tag:grpc-doc"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "grpc"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "kafka-doc",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:13>",
+        "metadata": {
+            "tag": "tag:kafka-doc"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "kafka"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "tx-commit",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:14>",
+        "metadata": {
+            "tag": "tag:tx-commit"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "snap",
+                "old": null
+            },
+            "priority": {
+                "new": 1,
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "current_document": {
+            "__v": 0,
+            "_id": "<oid:15>",
+            "assignments": [],
+            "blocks": [],
+            "created_at": "<date>",
+            "is_archived": false,
+            "name": "snap",
+            "priority": 1,
+            "updated_at": "<date>"
+        },
+        "document_id": "<oid:15>",
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "old_document": {},
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "alpha",
+                "old": null
+            },
+            "priority": {
+                "new": 1,
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:alpha"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "beta",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:3>",
+        "metadata": {
+            "tag": "tag:beta"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [
+                    {
+                        "_id": "<oid:7>",
+                        "priority": 100
+                    },
+                    {
+                        "_id": "<oid:8>",
+                        "priority": 200
+                    }
+                ],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "arr",
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:9>",
+        "metadata": {
+            "tag": "tag:arr"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "deleted",
+        "changes": {
+            "assignments": {
+                "new": null,
+                "old": []
+            },
+            "blocks": {
+                "new": null,
+                "old": []
+            },
+            "created_at": {
+                "new": null,
+                "old": "<date>"
+            },
+            "is_archived": {
+                "new": null,
+                "old": false
+            },
+            "name": {
+                "new": null,
+                "old": "i2"
+            },
+            "updated_at": {
+                "new": null,
+                "old": "<date>"
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:5>",
+        "metadata": {
+            "tag": "tag:"
+        },
+        "method": "bulkWrite",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "deleted",
+        "changes": {
+            "assignments": {
+                "new": null,
+                "old": []
+            },
+            "blocks": {
+                "new": null,
+                "old": []
+            },
+            "created_at": {
+                "new": null,
+                "old": "<date>"
+            },
+            "is_archived": {
+                "new": null,
+                "old": false
+            },
+            "name": {
+                "new": null,
+                "old": "snap"
+            },
+            "priority": {
+                "new": null,
+                "old": 2
+            },
+            "updated_at": {
+                "new": null,
+                "old": "<date>"
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "current_document": {},
+        "document_id": "<oid:15>",
+        "method": "deleteOne",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "old_document": {
+            "__v": 0,
+            "_id": "<oid:15>",
+            "assignments": [],
+            "blocks": [],
+            "created_at": "<date>",
+            "is_archived": false,
+            "name": "snap",
+            "priority": 2,
+            "updated_at": "<date>"
+        },
+        "source": "http"
+    },
+    {
+        "action": "deleted",
+        "changes": {
+            "assignments": {
+                "new": null,
+                "old": []
+            },
+            "blocks": {
+                "new": null,
+                "old": []
+            },
+            "created_at": {
+                "new": null,
+                "old": "<date>"
+            },
+            "is_archived": {
+                "new": null,
+                "old": false
+            },
+            "name": {
+                "new": null,
+                "old": "beta"
+            },
+            "updated_at": {
+                "new": null,
+                "old": "<date>"
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:3>",
+        "metadata": {
+            "tag": "tag:"
+        },
+        "method": "deleteOne",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 9,
+                "old": 10
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:alpha"
+        },
+        "method": "bulkWrite",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 2,
+                "old": 1
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:alpha"
+        },
+        "method": "findOneAndUpdate",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "assignments": {
+                "new": [
+                    {
+                        "_id": "<oid:7>",
+                        "priority": 150
+                    }
+                ],
+                "old": [
+                    {
+                        "_id": "<oid:7>",
+                        "priority": 100
+                    }
+                ]
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:9>",
+        "metadata": {
+            "tag": "tag:arr"
+        },
+        "method": "findOneAndUpdate",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 1,
+                "old": 10
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:alpha"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 2,
+                "old": 1
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "current_document": {
+            "__v": 0,
+            "_id": "<oid:15>",
+            "assignments": [],
+            "blocks": [],
+            "created_at": "<date>",
+            "is_archived": false,
+            "name": "snap",
+            "priority": 2,
+            "updated_at": "<date>"
+        },
+        "document_id": "<oid:15>",
+        "method": "updateOne",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "old_document": {
+            "__v": 0,
+            "_id": "<oid:15>",
+            "assignments": [],
+            "blocks": [],
+            "created_at": "<date>",
+            "is_archived": false,
+            "name": "snap",
+            "priority": 1,
+            "updated_at": "<date>"
+        },
+        "source": "http"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 10,
+                "old": 2
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:alpha"
+        },
+        "method": "updateOne",
+        "model_name": "GoldenAudit",
+        "modified_by": "<oid:2>",
+        "source": "http"
+    }
+]

@@ -1,0 +1,99 @@
+[
+    {
+        "action": "created",
+        "changes": {
+            "assignments": {
+                "new": [],
+                "old": null
+            },
+            "blocks": {
+                "new": [],
+                "old": null
+            },
+            "is_archived": {
+                "new": false,
+                "old": null
+            },
+            "name": {
+                "new": "snap",
+                "old": null
+            },
+            "priority": {
+                "new": 1,
+                "old": null
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:snap"
+        },
+        "method": "save",
+        "model_name": "GoldenAudit",
+        "modified_by": null,
+        "source": "rpc"
+    },
+    {
+        "action": "deleted",
+        "changes": {
+            "assignments": {
+                "new": null,
+                "old": []
+            },
+            "blocks": {
+                "new": null,
+                "old": []
+            },
+            "created_at": {
+                "new": null,
+                "old": "<date>"
+            },
+            "is_archived": {
+                "new": null,
+                "old": false
+            },
+            "name": {
+                "new": null,
+                "old": "snap"
+            },
+            "priority": {
+                "new": null,
+                "old": 2
+            },
+            "updated_at": {
+                "new": null,
+                "old": "<date>"
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:"
+        },
+        "method": "deleteOne",
+        "model_name": "GoldenAudit",
+        "modified_by": null,
+        "source": "rpc"
+    },
+    {
+        "action": "updated",
+        "changes": {
+            "priority": {
+                "new": 2,
+                "old": 1
+            }
+        },
+        "collection_name": "goldenaudits",
+        "created_at": "<date>",
+        "document_id": "<oid:1>",
+        "metadata": {
+            "tag": "tag:snap"
+        },
+        "method": "updateOne",
+        "model_name": "GoldenAudit",
+        "modified_by": null,
+        "source": "rpc"
+    }
+]

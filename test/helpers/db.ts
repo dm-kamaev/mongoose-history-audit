@@ -33,6 +33,7 @@ export async function read_history(filter: Record<string, any> = {}): Promise<an
 export interface TestDoc {
     name: string;
     priority?: number;
+    secret?: string;
     blocks?: mongoose.Types.ObjectId[];
     assignments?: { _id: mongoose.Types.ObjectId; priority: number }[];
     is_archived?: boolean;
@@ -45,6 +46,7 @@ export function make_schema(options: Record<string, any> = {}): Schema {
         {
             name: { type: String },
             priority: { type: Number },
+            secret: { type: String },
             blocks: [{ type: Schema.Types.ObjectId }],
             assignments: [{ _id: Schema.Types.ObjectId, priority: Number }],
             is_archived: { type: Boolean, default: false },

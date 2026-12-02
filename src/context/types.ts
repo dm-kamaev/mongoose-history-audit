@@ -3,10 +3,9 @@ import { Types } from 'mongoose';
 export type AuditAction = 'created' | 'updated' | 'deleted';
 
 /**
- * Audit source — a plain open string. The validation registry
- * (built-ins `http`/`cron`/`cli`/`rabbitmq` + `registerAuditSources()`)
- * lives in `user_context.ts`; an unregistered value throws at context entry
- * or record build.
+ * Audit source — a plain open string. The validation registry (built-ins +
+ * `registerAuditSources()`) lives in `user_context.ts`; an unregistered value
+ * throws at context entry or record build.
  */
 export type AuditSource = string;
 

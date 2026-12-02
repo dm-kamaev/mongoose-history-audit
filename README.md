@@ -50,7 +50,6 @@ Every write through Mongoose (`save`, `findOneAndUpdate`, `updateOne/Many`, `del
                 1. snapshot old state (pre-hook, same session)
                 2. apply the data change
                 3. diff old vs new
-                4. build snake_case record
                                 │
                                 ▼
                 insert into the history collection
@@ -168,6 +167,14 @@ Worth knowing:
   `modified_by: null`).
 - A throwing resolver is treated as "no context" (auditing off for that write),
   so a missing CLS store cannot crash a write.
+
+> **Warning — NestJS + global `AuditTrailInterceptor`: the resolver is bypassed.**
+> The interceptor opens a scope for **every** request (enabled for `@AuditTrail`
+> handlers, explicitly disabled otherwise) and a scope always wins — so during
+> request handling `resolver?.()` is never reached; undecorated routes are not
+> audited at all. With the interceptor registered, read the CLS in the decorator
+> instead: `@AuditTrail({ getModifiedBy: () => cls.get('userId') ?? null })`.
+> Use the resolver only when no interceptor/hook opens scopes (or outside HTTP).
 
 ### CLI / Cron
 
@@ -546,12 +553,13 @@ Built and tested with TypeScript 7.0 (`tsc`). The repo runs ts-jest / typescript
 
 ```bash
 make install         # npm ci
-# jest --coverage: 169 tests (unit + mongodb-memory-server integration), 90% statements threshold
+# jest --coverage: 178 tests (unit + mongodb-memory-server integration + golden outputs), 90% statements threshold
 make test
 make lint            # eslint, zero warnings
 make typecheck       # tsc 7.0
 make build           # dist/
 make badge           # regenerate coverage badge SVG (runs make test first)
+make golden.update   # bless test/golden/expected/*.json after an intentional behavior change
 ```
 
 ## License

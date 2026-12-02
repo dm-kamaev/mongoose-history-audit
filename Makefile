@@ -26,10 +26,14 @@ prettier:
 check:
 	prettier --check .
 
+golden.update:
+	UPDATE_GOLDEN=1 NODE_OPTIONS=--experimental-vm-modules jest test/golden
+	prettier --write test/golden/expected
+
 badge: test
 	coverage-badges
 
 publish:
 	npm publish --access public
 
-.PHONY: ci install lint lint-fix typecheck build test prettier check badge publish
+.PHONY: ci install lint lint.fix typecheck build test prettier check golden.update badge publish

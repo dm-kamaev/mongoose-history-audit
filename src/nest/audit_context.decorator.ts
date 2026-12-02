@@ -9,8 +9,8 @@ export interface AuditContextOptions {
 /**
  * Runs the decorated command handler inside `runWithAuditContext`
  * with `{ enabled: true, modifiedBy, source }`. `source` is either a
- * registered name (built-ins `http`/`cron`/`cli`/`rabbitmq`, or a custom one
- * added via `registerAuditSources()`) or a function returning one (resolved
+ * registered name (built-in or added via `registerAuditSources()`) or a
+ * function returning one (resolved
  * at call time: `() => process.env.HISTORY_SOURCE`); an unregistered value
  * throws. Defaults to `modifiedBy: null` (system record) and `source: 'cli'`.
  *

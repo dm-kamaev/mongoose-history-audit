@@ -82,6 +82,17 @@ describe('ensure_upsert_document_id', () => {
         expect(result.update).toBe(update);
     });
 
+    it('keeps a custom string _id instead of converting it to ObjectId', () => {
+        const update = { $set: { name: 'x' } };
+        const result = ensure_upsert_document_id(update, { _id: 'slug-1' });
+
+        expect(result.document_id).toBe('slug-1');
+        expect(result.update).toBe(update);
+
+        const from_update = ensure_upsert_document_id({ _id: 'slug-2', name: 'x' });
+        expect(from_update.document_id).toBe('slug-2');
+    });
+
     it('uses the _id from the query filter with $eq', () => {
         const id = new Types.ObjectId();
         const update = { $set: { name: 'x' } };
