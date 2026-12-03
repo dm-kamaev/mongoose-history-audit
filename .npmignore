@@ -1,5 +1,6 @@
 # Dev-only files. package.json "files" already whitelists dist/,
 # this list protects the tarball if that field is ever removed.
+article.md
 source/
 test/
 coverage/
